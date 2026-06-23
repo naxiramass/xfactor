@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nayeema Di's Universe</title>
+    <style>
+        /* --- CORE DESIGN SYSTEM & VARIABLES --- */
+        :root {
+            --bg-dark: #05050d;
+            --primary-glow: #ff2a74;
+            --secondary-glow: #00f0ff;
+            --accent-gold: #ffd700;
+            --text-main: #ffffff;
+            --text-muted: #a0a0c0;
+            --glass-bg: rgba(15, 15, 35, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: var(--font-sans);
+            color: var(--text-main);
+        }
+
+        /* --- GLOBAL CANVAS & UTILITIES --- */
+        #global-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .scene.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- GLASSMORPHISM COMPONENTS --- */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            transform: translateY(30px);
+            transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .scene.active .glass-panel {
+            transform: translateY(0);
+        }
+
+        /* --- CINEMATIC BUTTONS --- */
+        .btn-cinematic {
+            position: relative;
+            background: linear-gradient(90deg, var(--primary-glow), #ff6b8b);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(255, 42, 116, 0.5);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            margin-top: 30px;
+        }
+
+        .btn-cinematic::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.6s;
+        }
+
+        .btn-cinematic:hover::before {
+            left: 100%;
+        }
+
+        .btn-cinematic:hover {
+            transform: scale(1.06) translateY(-3px);
+            box-shadow: 0 0 40px rgba(255, 42, 116, 0.8), 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .btn-cinematic:active {
+            transform: scale(0.98) translateY(1px);
+        }
+
+        /* --- SCENE 1: CINEMATIC INTRO --- */
+        #scene-intro { background: radial-gradient(circle at center, #0a0a23 0%, #020205 100%); }
+        .intro-text {
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: 6px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 2s ease;
+        }
+        .intro-text.visible { opacity: 1; transform: scale(1); }
+        
+        .main-title-container { opacity: 0; transform: scale(0.8); transition: all 2.5s cubic-bezier(0.1, 1, 0.1, 1); }
+        .main-title-container.visible { opacity: 1; transform: scale(1); }
+        
+        .grand-title {
+            font-size: 5.5rem;
+            font-weight: 900;
+            letter-spacing: 12px;
+            background: linear-gradient(135deg, #fff 30%, var(--primary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 50px rgba(255,42,116,0.3);
+            margin-bottom: 5px;
+        }
+        .grand-subtitle {
+            font-size: 1.8rem;
+            color: var(--secondary-glow);
+            letter-spacing: 18px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(0,240,255,0.4);
+        }
+
+        /* --- SCENE 2: SMILE RECOVERY CENTER --- */
+        #scene-recovery { background: linear-gradient(135deg, #090e1a 0%, #05050f 100%); }
+        .medical-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            text-align: left;
+            margin-top: 25px;
+        }
+        .med-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 20px;
+        }
+        .med-label { font-size: 0.8rem; color: var(--secondary-glow); text-transform: uppercase; letter-spacing: 2px; }
+        .med-value { font-size: 1.2rem; font-weight: 600; margin-top: 5px; color: #fff; }
+        .doctor-ai {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(0, 240, 255, 0.05);
+            border-left: 4px solid var(--secondary-glow);
+            padding: 20px;
+            border-radius: 0 16px 16px 0;
+            margin-top: 25px;
+            text-align: left;
+        }
+        .doctor-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--secondary-glow);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--secondary-glow);
+            flex-shrink: 0;
+            position: relative;
+            animation: pulse-avatar 2s infinite alternate;
+        }
+        @keyframes pulse-avatar { 0% { transform: scale(1); } 100% { transform: scale(1.08); box-shadow: 0 0 25px var(--secondary-glow); } }
+        
+        .action-cluster {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .action-mini-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .action-mini-btn:hover {
+            background: var(--secondary-glow);
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,240,255,0.3);
+        }
+
+        /* --- SCENE 3: MISSION CONTROL --- */
+        #scene-mission { background: #030712; }
+        .alert-banner {
+            background: rgba(255, 42, 116, 0.15);
+            border: 1px solid var(--primary-glow);
+            color: #ff4a8d;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin-bottom: 25px;
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .system-monitor {
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: monospace;
+            text-align: left;
+            color: #4af626;
+            margin-bottom: 25px;
+            height: 120px;
+            overflow-y: hidden;
+            font-size: 0.9rem;
+        }
+        .progress-container { margin: 20px 0; text-align: left; }
+        .progress-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+        .progress-track { background: rgba(255,255,255,0.1); height: 12px; border-radius: 6px; overflow: hidden; }
+        .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--secondary-glow), var(--primary-glow)); transition: width 0.5s ease; }
+        
+        .objective-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .objective-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #555;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .objective-item.completed { border-left-color: #4af626; background: rgba(74, 246, 38, 0.08); }
+        .obj-check { width: 20px; height: 20px; border-radius: 4px; border: 2px solid #555; display: flex; align-items: center; justify-content: center; }
+        .objective-item.completed .obj-check { border-color: #4af626; background: #4af626; }
+        .objective-item.completed .obj-check::after { content: '✓'; color: #000; font-weight: 800; font-size: 0.8rem; }
+
+        /* --- SCENE 4: GALAXY --- */
+        #scene-galaxy { background: black; }
+        .galaxy-overlay-info {
+            position: absolute;
+            top: 30px;
+            display: flex;
+            gap: 30px;
+            z-index: 10;
+            background: rgba(0,0,0,0.6);
+            padding: 15px 30px;
+            border-radius: 40px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .interactive-galaxy-container {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            margin-top: 40px;
+        }
+        .star-node {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px #fff, 0 0 20px var(--secondary-glow);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .star-node:hover { transform: translate(-50%, -50%) scale(1.8); box-shadow: 0 0 25px #fff, 0 0 35px var(--primary-glow); }
+        .star-node.collected { background: var(--primary-glow); box-shadow: 0 0 12px var(--primary-glow); opacity: 0.6; }
+        
+        .message-portal {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(50px);
+            opacity: 0;
+            background: rgba(5, 5, 15, 0.95);
+            border: 2px solid var(--secondary-glow);
+            padding: 25px 40px;
+            border-radius: 20px;
+            max-width: 90%;
+            width: 600px;
+            text-align: center;
+            z-index: 100;
+            box-shadow: 0 0 50px rgba(0,240,255,0.3);
+            pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .message-portal.active { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* --- SCENE 5: KINGDOM --- */
+        #scene-kingdom { background: linear-gradient(to bottom, #0d061a, #05020a); }
+        .castle-crest {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: float-castle 3s ease-in-out infinite alternate;
+        }
+        @keyframes float-castle { 0% { transform: translateY(0); } 100% { transform: translateY(-15px); } }
+        
+        .decree-box {
+            background: rgba(255,215,0,0.05);
+            border: 1px dashed var(--accent-gold);
+            border-radius: 16px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: left;
+        }
+        .decree-title {
+            color: var(--accent-gold);
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .law-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        .law-icon { color: var(--accent-gold); font-size: 1.3rem; }
+
+        /* --- SCENE 6: GRAND FINALE --- */
+        #scene-finale { background: radial-gradient(circle at center, #11051a 0%, #020005 100%); }
+        .letter-box {
+            text-align: left;
+            max-width: 650px;
+            margin: 0 auto;
+            line-height: 1.8;
+            font-size: 1.25rem;
+            color: #f0f0f5;
+            background: rgba(255,255,255,0.02);
+            padding: 35px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+        .typewriter-cursor::after {
+            content: '|';
+            animation: cursor-blink 0.8s infinite;
+            color: var(--primary-glow);
+            font-weight: bold;
+        }
+        @keyframes cursor-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .signature {
+            margin-top: 40px;
+            text-align: right;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            color: var(--secondary-glow);
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+        .signature.visible { opacity: 1; }
+
+        /* --- OVERLAY NOTIFICATIONS --- */
+        .toast-notify {
+            position: fixed;
+            top: 30px;
+            right: -400px;
+            background: rgba(10, 25, 50, 0.9);
+            border-right: 5px solid var(--secondary-glow);
+            padding: 15px 25px;
+            border-radius: 8px 0 0 8px;
+            color: #fff;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: right 0.5s cubic-bezier(0.075, 0.82, 0.165, 1);
+        }
+        .toast-notify.active { right: 0; }
+    </style>
+</head>
+<body>
+
+<audio id="bgMusic" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+
+    <!-- ANIMATION CANVAS -->
+    <canvas id="global-canvas"></canvas>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast-notify">Power Restored!</div>
+
+    <!-- ====================================================
+         SCENE 1: BOLLYWOOD CINEMATIC INTRO
+         ==================================================== -->
+    <section id="scene-1" class="scene active">
+        <div id="intro-line-1" class="intro-text">IN A WORLD...</div>
+        <div id="intro-line-2" class="intro-text">WHERE ONE AMAZING GIRL FORGOT HOW GREAT SHE IS...</div>
+        
+        <div id="intro-title-block" class="main-title-container">
+            <h1 class="grand-title">NAYEEMA DI</h1>
+            <div class="grand-subtitle">The Absolute Legend</div>
+            <button class="btn-cinematic" onclick="startAdventure()">Begin The Adventure</button>
+        </div>
+    </section>
+
+    <!-- ====================================================
+         SCENE 2: SMILE RECOVERY CENTER
+         ==================================================== -->
+    <section id="scene-2" class="scene">
+        <div class="glass-panel">
+            <h2 style="font-size: 2rem; color: var(--secondary-glow); letter-spacing: 2px;">SMILE RECOVERY CENTER</h2>
+            <p style="color: var(--text-muted); margin-top: 5px;">Health Report Check v4.2</p>
+            
+            <div class="medical-grid">
+                <div class="med-card">
+                    <div class="med-label">Patient Name</div>
+                    <div class="med-value">Nayeema Di (Best Sister Ever)</div>
+                </div>
+                <div class="med-card">
+                    <div class="med-label">Problem</div>
+                    <div class="med-value" style="color: #ff4a8d;">Too Much Overthinking</div>
+                </div>
+                <div class="med-card">
+                    <div class="med-label">Happiness Level</div>
+                    <div class="med-value" id="med-happy-val">34% (Too Low!)</div>
+                </div>
+                <div class="med-card">
+                    <div class="med-label">Doctor's Order</div>
+                    <div class="med-value" style="color: var(--accent-gold);">Immediate Happy Treatment</div>
+                </div>
+            </div>
+
+            <div class="doctor-ai">
+                <div class="doctor-avatar"></div>
+                <div>
+                    <strong style="color: var(--secondary-glow); display:block; margin-bottom:4px;">AI Doctor:</strong>
+                    <span id="doctor-speech">Report is ready. The test shows that you simply forgot how awesome you are. Let's fix this right now!</span>
+                </div>
+            </div>
+
+            <div class="action-cluster">
+                <button class="action-mini-btn" onclick="RecoveryCenter.trigger('injection')">⚡ Emergency Smile Injection</button>
+                <button class="action-mini-btn" onclick="RecoveryCenter.trigger('compliment')">✨ Give A Beautiful Compliment</button>
+                <button class="action-mini-btn" onclick="RecoveryCenter.trigger('hug')">🤗 Send A Big Virtual Hug</button>
+                <button class="action-mini-btn" onclick="RecoveryCenter.trigger('scanner')">🔍 Mind Scanner Joke</button>
+            </div>
+
+            <button class="btn-cinematic" id="recovery-next" style="display:none;" onclick="Engine.transitionTo(3)">Go To Mission Control</button>
+        </div>
+    </section>
+
+    <!-- ====================================================
+         SCENE 3: MISSION CONTROL
+         ==================================================== -->
+    <section id="scene-3" class="scene">
+        <div class="glass-panel">
+            <div class="alert-banner">⚠️ WARNING: SAD THOUGHTS DETECTED ⚠️</div>
+            <h2 style="font-size: 1.8rem; letter-spacing: 3px; margin-bottom: 10px;">MISSION CONTROL ROOM</h2>
+            
+            <div class="system-monitor" id="sys-monitor">
+                [SYSTEM]: Starting defenses...<br>
+                [INFO]: Bad mood clouds are trying to get close.<br>
+                [STATUS]: Waiting for Commander Mohsin to start...
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>HAPPINESS SHIELD POWER</span>
+                    <strong id="shield-txt">20%</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="shield-bar"></div>
+                </div>
+            </div>
+
+            <h3 style="text-align:left; font-size:1.1rem; color:var(--secondary-glow); margin-top:20px;">THINGS TO DO RIGHT NOW:</h3>
+            <div class="objective-list">
+                <div class="objective-item" id="obj-1" onclick="MissionControl.completeStep(1)">
+                    <div class="obj-check"></div>
+                    <div>
+                        <strong>Turn On The Positivity Shield</strong>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">Blocks all incoming stress and worries immediately.</p>
+                    </div>
+                </div>
+                <div class="objective-item" id="obj-2" onclick="MissionControl.completeStep(2)">
+                    <div class="obj-check"></div>
+                    <div>
+                        <strong>Launch Love &amp; Support Bombs</strong>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">Hits sad feelings with pure brotherly love.</p>
+                    </div>
+                </div>
+                <div class="objective-item" id="obj-3" onclick="MissionControl.completeStep(3)">
+                    <div class="obj-check"></div>
+                    <div>
+                        <strong>Destroy The Inner Critic Core</strong>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">Deletes any silly thoughts that say you aren't wonderful.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-cinematic" id="mission-next" style="display:none;" onclick="Engine.transitionTo(4)">Fly Into The Galaxy</button>
+        </div>
+    </section>
+
+    <!-- ====================================================
+         SCENE 4: NAYEEMA DI'S GALAXY
+         ==================================================== -->
+    <section id="scene-4" class="scene">
+        <div class="galaxy-overlay-info">
+            <div>STARS COLLECTED: <strong id="star-count" style="color:var(--accent-gold);">0</strong> / 20</div>
+            <div>ENERGY METER: <strong id="galaxy-meter" style="color:var(--secondary-glow);">0%</strong></div>
+        </div>
+
+        <div style="text-align:center; max-width:600px; z-index:5; pointer-events:none; margin-top:80px;">
+            <h2 style="font-size:2rem; text-shadow:0 0 20px rgba(255,255,255,0.4);">THE GALAXY OF STARS</h2>
+            <p style="color:var(--text-muted); margin-top:5px;">Click on 20 glowing stars to read beautiful messages and power up.</p>
+        </div>
+
+        <div class="interactive-galaxy-container" id="galaxy-field"></div>
+
+        <div class="message-portal" id="portal-msg">Star Connected!</div>
+
+        <button class="btn-cinematic" id="galaxy-next" style="display:none; z-index:10; margin-bottom:4px;" onclick="Engine.transitionTo(5)">Enter Her Kingdom</button>
+    </section>
+
+    <!-- ====================================================
+         SCENE 5: KINGDOM OF NAYEEMA DI
+         ==================================================== -->
+    <section id="scene-5" class="scene">
+        <div class="glass-panel" style="max-width: 750px;">
+            <div class="castle-crest">👑</div>
+            <h1 style="font-size: 2.5rem; letter-spacing: 4px; background: linear-gradient(90deg, #fff, var(--accent-gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">THE ROYAL EMPIRE</h1>
+            <p style="color: var(--accent-gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-top: 5px;">Official Royal Rules from Queen Nayeema</p>
+
+            <div class="decree-box">
+                <div class="decree-title">New Golden Laws of the Land</div>
+                <div class="law-item">
+                    <span class="law-icon">📜</span>
+                    <span><strong>Law I:</strong> Feeling sad without a valid reason is completely against the law. Punishment is listening to funny jokes.</span>
+                </div>
+                <div class="law-item">
+                    <span class="law-icon">📜</span>
+                    <span><strong>Law II:</strong> Buying nice things, eating sweet ice cream, and taking long relaxing naps are fully supported by the state.</span>
+                </div>
+                <div class="law-item">
+                    <span class="law-icon">📜</span>
+                    <span><strong>Law III:</strong> Bad days are not allowed to enter without special permission from your brother first.</span>
+                </div>
+                <div class="law-item">
+                    <span class="law-icon">📜</span>
+                    <span><strong>Law IV:</strong> Keeping a bright smile is required. Your happiness is the secret power that runs this whole place.</span>
+                </div>
+            </div>
+
+            <p style="font-style: italic; color: var(--text-muted); margin-bottom: 10px;">The whole kingdom is clapping and cheering for their favorite Queen!</p>
+            
+            <button class="btn-cinematic" onclick="Engine.transitionTo(6)">See The Grand Finale Celebration</button>
+        </div>
+    </section>
+
+    <!-- ====================================================
+         SCENE 6: ULTIMATE GRAND FINALE
+         ==================================================== -->
+    <section id="scene-6" class="scene">
+        <div class="glass-panel" style="max-width:750px; background: rgba(10, 5, 20, 0.8);">
+            <div style="font-size: 3rem; margin-bottom: 20px;">✨❤️✨</div>
+            
+            <div class="letter-box">
+                <p id="finale-text" class="typewriter-cursor"></p>
+                <div id="finale-signature" class="signature">Your Brother,<br><strong style="color:var(--primary-glow); font-size:1.4rem;">Mohsin</strong></div>
+            </div>
+
+            <div style="margin-top: 30px; font-size: 0.85rem; letter-spacing: 4px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                MADE WITH LOVE BY MOHSIN
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================
+         CORE CODE ENGINE & LOGIC
+         ==================================================== -->
+    <script>
+        /* --- MESSAGES WITH SIMPLE WORDS --- */
+        const COMPLIMENTS = [
+            "Your quiet strength can move any mountain in this world.",
+            "You bring safety, comfort, and real joy wherever you go.",
+            "Even when you feel unsure, you are doing incredibly well.",
+            "Your kind and caring heart is your true superpower.",
+            "The world is a much better place just because you are in it.",
+            "You are strong enough to walk right through any difficult storm.",
+            "You have a beautiful light inside that can easily beat the dark moments."
+        ];
+
+        const JOKES = [
+            "Why don't scientists trust atoms? Because they make up everything, just like your busy mind!",
+            "What did one rock say to the other rock? Stay strong, let it go, everything is going to be fine!",
+            "Why did the computer go to the clinic? Because it had way too many open thoughts!",
+            "How does the moon style its hair? Eclipse it! Just like you clip out the bad vibes!"
+        ];
+
+        const GALAXY_MESSAGES = [
+            "You are loved so much.", "You are way stronger than any temporary worry.", 
+            "You matter deeply to this entire family.", "You beat 100% of your hardest days so far.",
+            "Please be sweet and gentle with yourself today.", "You don't have to fix everything in one day.",
+            "You are totally perfect exactly as you are.", "Small steps are still great progress.",
+            "Your brother Mohsin is always standing by your side.", "Thoughts are just visitors, let them walk on by.",
+            "Bright, happy days are waiting for you down the road.", "You are the loving heart of this home.",
+            "Take a deep breath and just relax.", "Nothing can ever take away your high value.",
+            "You solved hard problems before, you can do it again.", "Your peace of mind is worth absolute gold.",
+            "Your power to heal and smile is limitless.", "You have a beautiful magic inside you.",
+            "A giant wave of happiness is coming your way.", "You are uniquely wonderful."
+        ];
+
+        /* --- GRAPHICS LOOP --- */
+        class Vector {
+            constructor(x, y) { this.x = x; this.y = y; }
+        }
+
+        class Particle {
+            constructor(x, y, type) {
+                this.pos = new Vector(x, y);
+                this.type = type; 
+                this.vel = new Vector((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.005;
+                this.size = Math.random() * 3 + 1;
+                this.color = '#fff';
+
+                if (type === 'firework') {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 6 + 2;
+                    this.vel.x = Math.cos(angle) * speed;
+                    this.vel.y = Math.sin(angle) * speed;
+                    this.decay = Math.random() * 0.02 + 0.01;
+                    this.size = Math.random() * 4 + 2;
+                    this.color = `hsla(${Math.random() * 360}, 100%, 60%, 1)`;
+                } else if (type === 'heart') {
+                    this.vel.y = -Math.random() * 2 - 1;
+                    this.vel.x = (Math.random() - 0.5) * 1.5;
+                    this.size = Math.random() * 8 + 4;
+                    this.color = `rgba(255, ${Math.random() * 50 + 40}, ${Math.random() * 120 + 100}, 1)`;
+                } else if (type === 'confetti') {
+                    this.vel.y = Math.random() * 3 + 2;
+                    this.vel.x = (Math.random() - 0.5) * 4;
+                    this.color = `hsla(${Math.random() * 360}, 90%, 50%, 1)`;
+                    this.size = Math.random() * 6 + 4;
+                } else if (type === 'star') {
+                    this.vel.x = (Math.random() - 0.5) * 0.2;
+                    this.vel.y = (Math.random() - 0.5) * 0.2;
+                    this.color = Math.random() > 0.5 ? '#ffd700' : '#00f0ff';
+                    this.alpha = Math.random();
+                    this.decay = 0; 
+                }
+            }
+
+            update() {
+                this.pos.x += this.vel.x;
+                this.pos.y += this.vel.y;
+                
+                if (this.type === 'firework') this.vel.y += 0.08; 
+                if (this.type === 'confetti') this.vel.y += 0.03; 
+
+                if (this.type !== 'star') {
+                    this.alpha -= this.decay;
+                } else {
+                    if (Math.random() > 0.98) this.alpha = Math.random();
+                }
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                
+                if (this.type === 'heart') {
+                    ctx.beginPath();
+                    ctx.moveTo(this.pos.x, this.pos.y);
+                    ctx.bezierCurveTo(this.pos.x - this.size/2, this.pos.y - this.size/2, this.pos.x - this.size, this.pos.y + this.size/3, this.pos.x, this.pos.y + this.size);
+                    ctx.bezierCurveTo(this.pos.x + this.size, this.pos.y + this.size/3, this.pos.x + this.size/2, this.pos.y - this.size/2, this.pos.x, this.pos.y);
+                    ctx.fill();
+                } else if (this.type === 'confetti') {
+                    ctx.fillRect(this.pos.x, this.pos.y, this.size, this.size * 1.5);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.pos.x, this.pos.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        /* --- THE APP DRIVER ENGINE --- */
+        const Engine = {
+            canvas: null,
+            ctx: null,
+            particles: [],
+            currentScene: 1,
+            scene6Interval: null,
+
+            init() {
+                this.canvas = document.getElementById('global-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+
+                for (let i = 0; i < 150; i++) {
+                    this.particles.push(new Particle(Math.random() * this.canvas.width, Math.random() * this.canvas.height, 'star'));
+                }
+
+                this.animate();
+                this.runScene1Sequence();
+            },
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            },
+
+            spawnExplosion(x, y, type = 'firework', count = 40) {
+                for (let i = 0; i < count; i++) {
+                    this.particles.push(new Particle(x, y, type));
+                }
+            },
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                this.ctx.fillStyle = 'rgba(5, 5, 13, 0.2)'; 
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.update();
+                    p.draw(this.ctx);
+
+                    if (p.type !== 'star' && p.alpha <= 0) {
+                        this.particles.splice(i, 1);
+                    }
+                }
+            },
+
+            showToast(msg) {
+                const t = document.getElementById('toast');
+                t.innerText = msg;
+                t.classList.add('active');
+                setTimeout(() => t.classList.remove('active'), 3500);
+            },
+
+            runScene1Sequence() {
+                setTimeout(() => document.getElementById('intro-line-1').classList.add('visible'), 800);
+                setTimeout(() => document.getElementById('intro-line-2').classList.add('visible'), 2800);
+                setTimeout(() => {
+                    document.getElementById('intro-line-1').style.display = 'none';
+                    document.getElementById('intro-line-2').style.display = 'none';
+                    document.getElementById('intro-title-block').classList.add('visible');
+                    this.spawnExplosion(this.canvas.width / 2, this.canvas.height / 3, 'firework', 80);
+                }, 5800);
+            },
+
+            transitionTo(sceneNum) {
+                document.getElementById(`scene-${this.currentScene}`).classList.remove('active');
+                this.currentScene = sceneNum;
+                
+                setTimeout(() => {
+                    const nextScene = document.getElementById(`scene-${sceneNum}`);
+                    if(nextScene) nextScene.classList.add('active');
+                    
+                    if (sceneNum === 2) RecoveryCenter.init();
+                    if (sceneNum === 3) MissionControl.init();
+                    if (sceneNum === 4) GalaxyModule.init();
+                    if (sceneNum === 6) this.startFinaleSequence();
+                }, 1200);
+            },
+
+            startFinaleSequence() {
+                this.scene6Interval = setInterval(() => {
+                    const rx = Math.random() * this.canvas.width;
+                    const ry = Math.random() * (this.canvas.height * 0.6);
+                    this.spawnExplosion(rx, ry, 'firework', 35);
+                    if(Math.random() > 0.4) {
+                        this.spawnExplosion(Math.random() * this.canvas.width, this.canvas.height, 'heart', 15);
+                    }
+                }, 700);
+
+                const targetText = "Dear Nayeema Di,\n\nLife gets heavy sometimes, but you are stronger than the storms you face. Never forget that your family loves you and that your brother Mohsin made this little universe just for you.\n\nYou are important.\nYou are appreciated.\nYou are loved.\n\nAnd no difficult day can change that.";
+                
+                let idx = 0;
+                const txtElem = document.getElementById('finale-text');
+                
+                function type() {
+                    if (idx < targetText.length) {
+                        const char = targetText.charAt(idx);
+                        txtElem.innerHTML += char === '\n' ? '<br>' : char;
+                        idx++;
+                        setTimeout(type, 35);
+                    } else {
+                        txtElem.classList.remove('typewriter-cursor');
+                        document.getElementById('finale-signature').classList.add('visible');
+                    }
+                }
+                setTimeout(type, 1000);
+            }
+        };
+
+        /* --- SCENE 2 LOGIC --- */
+        const RecoveryCenter = {
+            clickCount: 0,
+            init() {
+                Engine.showToast("Treatment System Started!");
+            },
+            trigger(action) {
+                this.clickCount++;
+                const docText = document.getElementById('doctor-speech');
+                const happyText = document.getElementById('med-happy-val');
+                
+                let calculatedPct = 34 + (this.clickCount * 22);
+                if(calculatedPct > 100) calculatedPct = 100;
+                happyText.innerText = `${calculatedPct}% (Going Up!)`;
+
+                if (action === 'injection') {
+                    docText.innerText = "Sending powerful happy feelings your way... Side effects include smiling bright and feeling awesome!";
+                    Engine.spawnExplosion(window.innerWidth/2, window.innerHeight/2, 'heart', 30);
+                } else if (action === 'compliment') {
+                    const r = COMPLIMENTS[Math.floor(Math.random() * COMPLIMENTS.length)];
+                    docText.innerText = `"${r}"`;
+                    Engine.spawnExplosion(window.innerWidth/2, window.innerHeight/2, 'firework', 20);
+                } else if (action === 'hug') {
+                    docText.innerText = "A huge warm hug is arriving right now. Feel the love from your brother!";
+                    for(let i=0; i<4; i++) {
+                        setTimeout(() => Engine.spawnExplosion(Math.random()*window.innerWidth, Math.random()*window.innerHeight, 'heart', 15), i*300);
+                    }
+                } else if (action === 'scanner') {
+                    const j = JOKES[Math.floor(Math.random() * JOKES.length)];
+                    docText.innerText = `[SCAN RESULT]: High amount of perfection found. Here is a little joke: "${j}"`;
+                }
+
+                if(this.clickCount >= 3) {
+                    document.getElementById('recovery-next').style.display = 'inline-block';
+                    happyText.innerText = `100% (Perfect & Balanced!)`;
+                    happyText.style.color = '#4af626';
+                }
+            }
+        };
+
+        /* --- SCENE 3 LOGIC --- */
+        const MissionControl = {
+            steps: { 1: false, 2: false, 3: false },
+            init() {
+                this.log("[MONITOR]: Control given to Commander Mohsin.");
+            },
+            log(msg) {
+                const mon = document.getElementById('sys-monitor');
+                mon.innerHTML += `<br>${msg}`;
+                mon.scrollTop = mon.scrollHeight;
+            },
+            completeStep(stepId) {
+                if(this.steps[stepId]) return;
+                this.steps[stepId] = true;
+                
+                document.getElementById(`obj-${stepId}`).classList.add('completed');
+                
+                let count = 0;
+                for(let k in this.steps) { if(this.steps[k]) count++; }
+                
+                let pct = 20 + (count * 26);
+                if(count === 3) pct = 100;
+
+                document.getElementById('shield-bar').style.width = `${pct}%`;
+                document.getElementById('shield-txt').innerText = `${pct}%`;
+
+                if (stepId === 1) {
+                    this.log("[DEFENSE]: Shield turned on. Worries blocked successfully!");
+                    Engine.spawnExplosion(window.innerWidth*0.3, window.innerHeight*0.4, 'firework', 25);
+                } else if (stepId === 2) {
+                    this.log("[MISSION]: Support packages dropped perfectly onto your screen.");
+                    Engine.spawnExplosion(window.innerWidth*0.7, window.innerHeight*0.5, 'heart', 30);
+                } else if (stepId === 3) {
+                    this.log("[SUCCESS]: All negative thoughts cleared out completely.");
+                    Engine.spawnExplosion(window.innerWidth*0.5, window.innerHeight*0.3, 'firework', 40);
+                }
+
+                if(count === 3) {
+                    this.log("[COMPLETE]: All systems clear. The shield is at maximum power.");
+                    document.getElementById('mission-next').style.display = 'inline-block';
+                    Engine.showToast("Shield Fully Powered!");
+                }
+            }
+        };
+
+        /* --- SCENE 4 LOGIC --- */
+        const GalaxyModule = {
+            collected: 0,
+            total: 20,
+            init() {
+                const container = document.getElementById('galaxy-field');
+                container.innerHTML = ''; 
+                this.collected = 0;
+
+                for (let i = 0; i < this.total; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star-node';
+                    
+                    const angle = i * 2.4; 
+                    const radius = 40 + (i * 14); 
+                    
+                    const cx = window.innerWidth / 2;
+                    const cy = (window.innerHeight * 0.7) / 2;
+                    
+                    const leftPos = cx + Math.cos(angle) * (radius * 1.6);
+                    const topPos = cy + Math.sin(angle) * radius;
+
+                    star.style.left = `${Math.max(40, Math.min(leftPos, window.innerWidth - 40))}px`;
+                    star.style.top = `${Math.max(40, Math.min(topPos, (window.innerHeight * 0.7) - 40))}px`;
+                    
+                    star.dataset.index = i;
+                    star.onclick = (e) => this.collect(e.target);
+                    container.appendChild(star);
+                }
+            },
+            collect(elem) {
+                if (elem.classList.contains('collected')) return;
+                elem.classList.add('collected');
+                
+                this.collected++;
+                document.getElementById('star-count').innerText = this.collected;
+                
+                const pct = Math.floor((this.collected / this.total) * 100);
+                document.getElementById('galaxy-meter').innerText = `${pct}%`;
+
+                const idx = elem.dataset.index;
+                const portal = document.getElementById('portal-msg');
+                portal.innerText = GALAXY_MESSAGES[idx] || "You are wonderful.";
+                portal.classList.add('active');
+                
+                const rect = elem.getBoundingClientRect();
+                Engine.spawnExplosion(rect.left + 7, rect.top + 7, 'confetti', 15);
+
+                if (this.collected === this.total) {
+                    document.getElementById('galaxy-next').style.display = 'inline-block';
+                    Engine.showToast("Galaxy Fully Powered!");
+                }
+            }
+        };
+
+        
+function startAdventure() {
+    const music = document.getElementById("bgMusic");
+    if (music) {
+        music.volume = 0.6;
+        music.play().catch(err => console.log(err));
+    }
+    Engine.transitionTo(2);
+}
+
+window.onload = () => Engine.init();
+    </script>
+</body>
+</html>
